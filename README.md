@@ -1,56 +1,54 @@
-# Firewall Detection System
+# 🔥 Firewall Detector Pro
 
 Advanced network security tool for detecting firewall presence, analyzing filtering rules, and testing evasion techniques.
 
-## Features
+## 🚀 Features
 
-- **Firewall Detection**: Multiple detection methods including TCP RST analysis, ICMP filtering, and timing analysis
-- **Port Scanning**: TCP Connect, SYN, and UDP scanning with firewall detection
-- **Stealth Techniques**: Fragmentation, decoy scanning, timing evasion, and source port manipulation
-- **Fingerprinting**: Attempts to identify firewall type and version
-- **Comprehensive Reporting**: JSON and text report generation
+- **🔍 Firewall Detection**: Multiple detection methods including TCP RST analysis, ICMP filtering, and timing analysis
+- **🔎 Port Scanning**: TCP Connect, SYN, and UDP scanning with firewall detection
+- **🥷 Stealth Techniques**: Fragmentation, decoy scanning, timing evasion, and source port manipulation
+- **🌐 Web Interface**: Real-time dashboard with interactive controls
+- **📊 Comprehensive Reporting**: JSON and text report generation
 
-## Installation
+## 📦 Installation
 
 ```bash
-pip install -r requirements.txt
+# Clone repository
+git clone https://github.com/Jybhavsar12/firewall_detector.git
+cd firewall_detector
+
+# Install dependencies
+pip3 install -r requirements.txt
+
+# Make executable
+chmod +x main.py run.sh
 ```
 
-## Usage
+## 🎯 Usage
 
-Basic firewall detection:
+### Web Interface (Recommended)
 ```bash
-python main.py 192.168.1.1
+python3 main.py --mode web
+# Open: http://localhost:5004
 ```
 
-Advanced scanning with stealth mode:
+### Command Line
 ```bash
-python main.py 192.168.1.1 -p 1-1000 -s -o report.json -v
+# Basic scan
+python3 main.py --mode scan --target 192.168.1.1
+
+# Stealth mode
+python3 main.py --mode stealth --target example.com
 ```
 
-## Options
-
-- `-p, --ports`: Port range to scan (default: 1-1000)
-- `-t, --timeout`: Connection timeout in seconds (default: 3)
-- `-s, --stealth`: Enable stealth scanning techniques
-- `-o, --output`: Output report file (JSON or TXT)
-- `-v, --verbose`: Enable verbose logging
-
-## Detection Methods
+## 🔧 Detection Methods
 
 1. **TCP RST Analysis**: Analyzes TCP reset packet characteristics
-2. **ICMP Filtering**: Tests selective ICMP type filtering
+2. **ICMP Filtering**: Tests selective ICMP type filtering  
 3. **Port Filtering**: Detects port-based filtering patterns
 4. **TTL Analysis**: Examines TTL value inconsistencies
-5. **Timing Analysis**: Detects rate limiting and timing patterns
+5. **Timing Analysis**: Detects rate limiting patterns
 
-## Stealth Techniques
-
-- **Fragmentation**: Splits packets to evade deep packet inspection
-- **Decoy Scanning**: Uses multiple source IPs to mask real scanner
-- **Timing Evasion**: Varies packet timing to avoid rate limiting
-- **Source Port Manipulation**: Uses common allowed source ports
-
-## Legal Notice
+## ⚖️ Legal Notice
 
 This tool is for educational and authorized security testing purposes only. Always obtain proper authorization before scanning networks you don't own.
