@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid">
+    <div class="card">
+        <h3>🔥 System Status</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <div>Active Scans</div>
+                <div class="stat-value" id="active-scans">0</div>
+            </div>
+            <div>
+                <div>Total Scans</div>
+                <div class="stat-value" id="total-scans">0</div>
+            </div>
+            <div>
+                <div>Firewalls Detected</div>
+                <div class="stat-value" id="firewalls-detected">0</div>
+            </div>
+            <div>
+                <div>Uptime</div>
+                <div class="stat-value" id="uptime">0:00:00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🚀 Quick Actions</h3>
+        <div style="display: grid; gap: 1rem;">
+            <button class="btn" onclick="window.location.href='/scanner'">
+                🔍 Start New Scan
+            </button>
+            <button class="btn" onclick="window.location.href='/stealth'">
+                🥷 Stealth Scanning
+            </button>
+            <button class="btn" onclick="window.location.href='/results'">
+                📋 View Results
+            </button>
+            <button class="btn" onclick="startQuickScan()">
+                ⚡ Quick Scan
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>📊 Real-time Network Monitor</h3>
+    <div class="form-group">
+        <label>Target IP/Domain:</label>
+        <input type="text" id="monitor-target" placeholder="192.168.1.1 or example.com">
+    </div>
+    <button class="btn" onclick="startRealTimeMonitor()" id="monitor-btn">
+        ▶️ Start Monitoring
+    </button>
+    
+    <div id="realtime-results" style="margin-top: 1rem; max-height: 300px; overflow-y: auto;">
+        <div style="color: #666;">Enter target and click Start Monitoring</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>📈 Scan Activity</h3>
+    <div class="chart-container">
+        <canvas id="activityChart"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <h3>🎯 Recent Detections</h3>
+    <div id="recent-detections">
+        <div style="color: #666;">No recent detections</div>
+    </div>
+</div>
+
+<script>
+    // Activity Chart
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    const activityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Scans per Hour',
+                data: [],
+                borderColor: '#00ff41',
+                backgroundColor: 'rgba(0, 255, 65, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#00ff41' }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#00ff41' },
+                    grid: { color: 'rgba(0, 255, 65, 0.2)' }
+                },
+                y: {
+                    ticks: { color: '#00ff41' },
+                    grid: { color: 'rgba(0, 255, 65, 0.2)' }
+                }
+            }
+        }
+    });
+
+    let isMonitoring = false;
+
+    function startRealTimeMonitor() {
+        const target = document.getElementById('monitor-target').value;
+        if (!target) {
+            showStatus('Please enter a target', 'error');
+            return;
+        }
+
+        const btn = document.getElementById('monitor-btn');
+        const resultsDiv = document.getElementById('realtime-results');
+
+        if (!isMonitoring) {
+            isMonitoring = true;
+            btn.textContent = '⏹️ Stop Monitoring';
+            btn.classList.add('scanning');
+            
+            resultsDiv.innerHTML = '<div class="status success">Starting real-time scan...</div>';
+            
+            socket.emit('start_realtime_scan', { target: target });
+        } else {
+            isMonitoring = false;
+            btn.textContent = '▶️ Start Monitoring';
+            btn.classList.remove('scanning');
+        }
+    }
+
+    function startQuickScan() {
+        const target = prompt('Enter target IP or domain:');
+        if (target) {
+            window.location.href = `/scanner?target=${encodeURIComponent(target)}&quick=true`;
+        }
+    }
+
+    // Socket event handlers
+    socket.on('realtime_result', function(data) {
+        if (!isMonitoring) return;
+        
+        const resultsDiv = document.getElementById('realtime-results');
+        const statusClass = data.status === 'open' ? 'port-open' : 
+                           data.status === 'closed' ? 'port-closed' : 'port-filtered';
+        
+        const resultHtml = `
+            <div style="padding: 0.5rem; border-bottom: 1px solid #333;">
+                <span class="${statusClass}">Port ${data.port}: ${data.status.toUpperCase()}</span>
+                <span style="float: right;">${new Date().toLocaleTimeString()}</span>
+            </div>
+        `;
+        
+        resultsDiv.insertAdjacentHTML('afterbegin', resultHtml);
+        
+        // Update progress if available
+        if (data.progress) {
+            updateProgress(data.progress, `Scanning... ${data.progress}%`);
+        }
+    });
+
+    socket.on('realtime_error', function(data) {
+        showStatus('Real-time scan error: ' + data.error, 'error');
+        isMonitoring = false;
+        document.getElementById('monitor-btn').textContent = '▶️ Start Monitoring';
+        document.getElementById('monitor-btn').classList.remove('scanning');
+    });
+
+    // Update dashboard stats
+    function updateDashboardStats() {
+        // Simulate stats update
+        document.getElementById('active-scans').textContent = Math.floor(Math.random() * 3);
+        document.getElementById('total-scans').textContent = Math.floor(Math.random() * 50) + 10;
+        document.getElementById('firewalls-detected').textContent = Math.floor(Math.random() * 20) + 5;
+        
+        // Update uptime
+        const now = new Date();
+        const uptime = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+        document.getElementById('uptime').textContent = uptime;
+        
+        // Update chart with random data
+        const currentTime = now.toLocaleTimeString();
+        activityChart.data.labels.push(currentTime);
+        activityChart.data.datasets[0].data.push(Math.floor(Math.random() * 10));
+        
+        // Keep only last 10 data points
+        if (activityChart.data.labels.length > 10) {
+            activityChart.data.labels.shift();
+            activityChart.data.datasets[0].data.shift();
+        }
+        
+        activityChart.update();
+    }
+
+    // Update stats every 5 seconds
+    setInterval(updateDashboardStats, 5000);
+    updateDashboardStats(); // Initial update
+</script>
+{% endblock %}

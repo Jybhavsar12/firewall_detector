@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h3>📋 Scan Results & Reports</h3>
+    <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;">
+        <div>
+            <input type="text" id="search-results" placeholder="Search results..." style="width: 100%;">
+        </div>
+        <div>
+            <button class="btn" onclick="refreshResults()">🔄 Refresh</button>
+            <button class="btn" onclick="clearAllResults()">🗑️ Clear All</button>
+        </div>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h4>📊 Results Summary</h4>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+            <div>
+                <div>Total Scans</div>
+                <div class="stat-value" id="total-results">0</div>
+            </div>
+            <div>
+                <div>Firewalls Found</div>
+                <div class="stat-value" id="firewalls-found">0</div>
+            </div>
+            <div>
+                <div>Open Ports</div>
+                <div class="stat-value" id="total-open-ports">0</div>
+            </div>
+            <div>
+                <div>Vulnerabilities</div>
+                <div class="stat-value" id="total-vulnerabilities">0</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h4>📈 Scan Statistics</h4>
+        <div class="chart-container">
+            <canvas id="resultsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>🗂️ Recent Scan Results</h3>
+    <div id="results-list">
+        <!-- Results will be populated here -->
+    </div>
+</div>
+
+<div class="card">
+    <h3>📄 Report Generation</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+        <div class="form-group">
+            <label>Report Type:</label>
+            <select id="report-type">
+                <option value="summary">Executive Summary</option>
+                <option value="detailed">Detailed Technical</option>
+                <option value="compliance">Compliance Report</option>
+                <option value="vulnerability">Vulnerability Assessment</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Format:</label>
+            <select id="report-format">
+                <option value="pdf">PDF</option>
+                <option value="html">HTML</option>
+                <option value="json">JSON</option>
+                <option value="csv">CSV</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Include:</label>
+            <select id="report-scope">
+                <option value="all">All Results</option>
+                <option value="recent">Last 24 Hours</option>
+                <option value="firewalls">Firewall Detections Only</option>
+                <option value="vulnerabilities">Vulnerabilities Only</option>
+            </select>
+        </div>
+        <div>
+            <button class="btn" onclick="generateReport()">📊 Generate Report</button>
+        </div>
+    </div>
+    
+    <div id="report-preview" style="margin-top: 1rem; display: none;">
+        <h4>📋 Report Preview</h4>
+        <div id="preview-content" style="background: rgba(0,0,0,0.5); padding: 1rem; border-radius: 4px; max-height: 400px; overflow-y: auto;"></div>
+        <div style="margin-top: 1rem;">
+            <button class="btn" onclick="downloadReport()">💾 Download Report</button>
+            <button class="btn" onclick="emailReport()">📧 Email Report</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Results Chart
+    const resultsCtx = document.getElementById('resultsChart').getContext('2d');
+    const resultsChart = new Chart(resultsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Firewalls Detected', 'No Firewall', 'Inconclusive'],
+            datasets: [{
+                data: [12, 8, 3],
+                backgroundColor: ['#ff4444', '#00ff41', '#ffaa00'],
+                borderColor: '#000',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#00ff41' }
+                }
+            }
+        }
+    });
+
+    // Sample scan results data
+    const sampleResults = [
+        {
+            id: 'scan_20241201_143022',
+            target: '192.168.1.1',
+            timestamp: '2024-12-01 14:30:22',
+            firewall_detected: true,
+            open_ports: 5,
+            vulnerabilities: 2,
+            scan_type: 'comprehensive',
+            status: 'completed'
+        },
+        {
+            id: 'scan_20241201_120815',
+            target: 'example.com',
+            timestamp: '2024-12-01 12:08:15',
+            firewall_detected: false,
+            open_ports: 12,
+            vulnerabilities: 0,
+            scan_type: 'basic',
+            status: 'completed'
+        },
+        {
+            id: 'scan_20241201_095533',
+            target: '10.0.0.1',
+            timestamp: '2024-12-01 09:55:33',
+            firewall_detected: true,
+            open_ports: 3,
+            vulnerabilities: 1,
+            scan_type: 'stealth',
+            status: 'completed'
+        }
+    ];
+
+    function refreshResults() {
+        showStatus('Refreshing results...', 'success');
+        loadResults();
+    }
+
+    function loadResults() {
+        const resultsList = document.getElementById('results-list');
+        resultsList.innerHTML = '';
+        
+        sampleResults.forEach(result => {
+            const resultCard = document.createElement('div');
+            resultCard.className = 'card';
+            resultCard.style.margin = '1rem 0';
+            
+            const firewallStatus = result.firewall_detected ? 
+                '<span class="status error">🔥 FIREWALL DETECTED</span>' :
+                '<span class="status success">✅ NO FIREWALL</span>';
+            
+            resultCard.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;">
+                    <div>
+                        <h4>${result.target}</h4>
+                        <p>Scan ID: ${result.id}</p>
+                        <p>Time: ${result.timestamp}</p>
+                        <p>Type: ${result.scan_type.toUpperCase()}</p>
+                        ${firewallStatus}
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="stat-value" style="font-size: 1.5rem;">${result.open_ports}</div>
+                        <div>Open Ports</div>
+                        <div style="margin-top: 0.5rem;">
+                            <button class="btn" onclick="viewResult('${result.id}')">👁️ View</button>
+                            <button class="btn" onclick="exportResult('${result.id}')">💾 Export</button>
+                            <button class="btn btn-danger" onclick="deleteResult('${result.id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #333;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+                        <div>
+                            <div style="color: #00ff41;">Open Ports</div>
+                            <div>${result.open_ports}</div>
+                        </div>
+                        <div>
+                            <div style="color: ${result.vulnerabilities > 0 ? '#ff4444' : '#00ff41'};">Vulnerabilities</div>
+                            <div>${result.vulnerabilities}</div>
+                        </div>
+                        <div>
+                            <div style="color: #ffaa00;">Status</div>
+                            <div>${result.status.toUpperCase()}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            resultsList.appendChild(resultCard);
+        });
+        
+        updateSummaryStats();
+    }
+
+    function updateSummaryStats() {
+        document.getElementById('total-results').textContent = sampleResults.length;
+        document.getElementById('firewalls-found').textContent = 
+            sampleResults.filter(r => r.firewall_detected).length;
+        document.getElementById('total-open-ports').textContent = 
+            sampleResults.reduce((sum, r) => sum + r.open_ports, 0);
+        document.getElementById('total-vulnerabilities').textContent = 
+            sampleResults.reduce((sum, r) => sum + r.vulnerabilities, 0);
+    }
+
+    function viewResult(scanId) {
+        showStatus(`Viewing result: ${scanId}`, 'success');
+        // In a real implementation, this would open a detailed view
+        alert(`Detailed view for scan: ${scanId}\n\nThis would show comprehensive scan results including:\n- Port scan details\n- Firewall detection methods\n- Vulnerability details\n- Recommendations`);
+    }
+
+    function exportResult(scanId) {
+        showStatus(`Exporting result: ${scanId}`, 'success');
+        // Simulate export
+        setTimeout(() => {
+            showStatus(`Result ${scanId} exported successfully`, 'success');
+        }, 1000);
+    }
+
+    function deleteResult(scanId) {
+        if (confirm(`Are you sure you want to delete scan result: ${scanId}?`)) {
+            showStatus(`Deleted result: ${scanId}`, 'warning');
+            // Remove from display
+            loadResults();
+        }
+    }
+
+    function clearAllResults() {
+        if (confirm('Are you sure you want to clear all results? This action cannot be undone.')) {
+            showStatus('All results cleared', 'warning');
+            document.getElementById('results-list').innerHTML = 
+                '<div style="text-align: center; color: #666; padding: 2rem;">No results available</div>';
+            
+            // Reset stats
+            document.getElementById('total-results').textContent = '0';
+            document.getElementById('firewalls-found').textContent = '0';
+            document.getElementById('total-open-ports').textContent = '0';
+            document.getElementById('total-vulnerabilities').textContent = '0';
+        }
+    }
+
+    function generateReport() {
+        const reportType = document.getElementById('report-type').value;
+        const format = document.getElementById('report-format').value;
+        const scope = document.getElementById('report-scope').value;
+        
+        showStatus('Generating report...', 'success');
+        
+        // Simulate report generation
+        setTimeout(() => {
+            const previewDiv = document.getElementById('report-preview');
+            const contentDiv = document.getElementById('preview-content');
+            
+            const reportContent = generateReportContent(reportType, scope);
+            contentDiv.innerHTML = reportContent;
+            previewDiv.style.display = 'block';
+            
+            showStatus(`${reportType.toUpperCase()} report generated in ${format.toUpperCase()} format`, 'success');
+        }, 2000);
+    }
+
+    function generateReportContent(type, scope) {
+        const timestamp = new Date().toLocaleString();
+        
+        switch(type) {
+            case 'summary':
+                return `
+                    <h2>

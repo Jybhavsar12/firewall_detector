@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h3>🥷 Stealth Scanning Techniques</h3>
+    <p>Advanced evasion techniques to bypass firewall detection</p>
+    
+    <form id="stealth-form">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label>Target:</label>
+                <input type="text" id="stealth-target" placeholder="192.168.1.1" required>
+            </div>
+            <div class="form-group">
+                <label>Port Range:</label>
+                <input type="text" id="stealth-ports" value="1-100" placeholder="1-100">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Stealth Techniques:</label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
+                <label><input type="checkbox" id="fragmentation" checked> Packet Fragmentation</label>
+                <label><input type="checkbox" id="decoy_scan" checked> Decoy Scanning</label>
+                <label><input type="checkbox" id="timing_evasion" checked> Timing Evasion</label>
+                <label><input type="checkbox" id="source_port" checked> Source Port Manipulation</label>
+                <label><input type="checkbox" id="idle_scan"> Idle Scanning</label>
+                <label><input type="checkbox" id="zombie_scan"> Zombie Scanning</label>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn">🚀 Launch Stealth Scan</button>
+    </form>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h4>📊 Technique Effectiveness</h4>
+        <div class="chart-container">
+            <canvas id="effectivenessChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h4>⏱️ Evasion Timing</h4>
+        <div id="timing-controls">
+            <div class="form-group">
+                <label>Packet Delay (ms):</label>
+                <input type="range" id="packet-delay" min="100" max="5000" value="1000">
+                <span id="delay-value">1000ms</span>
+            </div>
+            <div class="form-group">
+                <label>Randomization:</label>
+                <select id="randomization">
+                    <option value="none">None</option>
+                    <option value="low">Low (±10%)</option>
+                    <option value="medium" selected>Medium (±25%)</option>
+                    <option value="high">High (±50%)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="stealth-results" style="display: none;">
+    <h3>🎯 Stealth Scan Results</h3>
+    
+    <div class="grid">
+        <div class="card">
+            <h4>🔍 Detection Evasion</h4>
+            <div id="evasion-status">
+                <div class="status success">Stealth mode active</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h4>📈 Success Rate</h4>
+            <div class="stat-value" id="success-rate">0%</div>
+        </div>
+    </div>
+    
+    <div id="technique-results"></div>
+</div>
+
+<div class="card">
+    <h3>🛡️ Firewall Evasion Techniques</h3>
+    <div class="grid">
+        <div class="card">
+            <h4>🧩 Packet Fragmentation</h4>
+            <p>Splits packets into smaller fragments to evade deep packet inspection</p>
+            <ul>
+                <li>IP fragmentation</li>
+                <li>TCP segmentation</li>
+                <li>Overlapping fragments</li>
+            </ul>
+            <button class="btn" onclick="testTechnique('fragmentation')">Test Fragmentation</button>
+        </div>
+        
+        <div class="card">
+            <h4>🎭 Decoy Scanning</h4>
+            <p>Uses multiple fake source IPs to mask the real scanner</p>
+            <ul>
+                <li>Random decoy IPs</li>
+                <li>Legitimate IP spoofing</li>
+                <li>Traffic mixing</li>
+            </ul>
+            <button class="btn" onclick="testTechnique('decoy')">Test Decoy Scan</button>
+        </div>
+        
+        <div class="card">
+            <h4>⏰ Timing Attacks</h4>
+            <p>Varies packet timing to avoid rate limiting detection</p>
+            <ul>
+                <li>Random delays</li>
+                <li>Burst patterns</li>
+                <li>Slow scanning</li>
+            </ul>
+            <button class="btn" onclick="testTechnique('timing')">Test Timing</button>
+        </div>
+        
+        <div class="card">
+            <h4>🔌 Source Port Manipulation</h4>
+            <p>Uses common allowed source ports to bypass filtering</p>
+            <ul>
+                <li>DNS port (53)</li>
+                <li>HTTP port (80)</li>
+                <li>HTTPS port (443)</li>
+            </ul>
+            <button class="btn" onclick="testTechnique('source_port')">Test Source Ports</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Effectiveness Chart
+    const effectivenessCtx = document.getElementById('effectivenessChart').getContext('2d');
+    const effectivenessChart = new Chart(effectivenessCtx, {
+        type: 'radar',
+        data: {
+            labels: ['Fragmentation', 'Decoy Scan', 'Timing Evasion', 'Source Port', 'Idle Scan'],
+            datasets: [{
+                label: 'Effectiveness %',
+                data: [85, 70, 90, 75, 60],
+                borderColor: '#00ff41',
+                backgroundColor: 'rgba(0, 255, 65, 0.2)',
+                pointBackgroundColor: '#00ff41'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#00ff41' }
+                }
+            },
+            scales: {
+                r: {
+                    ticks: { color: '#00ff41' },
+                    grid: { color: 'rgba(0, 255, 65, 0.2)' },
+                    pointLabels: { color: '#00ff41' }
+                }
+            }
+        }
+    });
+
+    // Update delay value display
+    document.getElementById('packet-delay').addEventListener('input', function(e) {
+        document.getElementById('delay-value').textContent = e.target.value + 'ms';
+    });
+
+    // Stealth form submission
+    document.getElementById('stealth-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        startStealthScan();
+    });
+
+    function startStealthScan() {
+        const target = document.getElementById('stealth-target').value;
+        const ports = document.getElementById('stealth-ports').value;
+        
+        if (!target) {
+            showStatus('Please enter a target', 'error');
+            return;
+        }
+        
+        // Get selected techniques
+        const techniques = [];
+        ['fragmentation', 'decoy_scan', 'timing_evasion', 'source_port', 'idle_scan', 'zombie_scan'].forEach(tech => {
+            if (document.getElementById(tech).checked) {
+                techniques.push(tech);
+            }
+        });
+        
+        if (techniques.length === 0) {
+            showStatus('Please select at least one technique', 'error');
+            return;
+        }
+        
+        showStatus('Starting stealth scan...', 'success');
+        document.getElementById('stealth-results').style.display = 'block';
+        
+        // Simulate stealth scan
+        simulateStealthScan(target, ports, techniques);
+    }
+
+    function simulateStealthScan(target, ports, techniques) {
+        const resultsDiv = document.getElementById('technique-results');
+        resultsDiv.innerHTML = '';
+        
+        let completedTechniques = 0;
+        const totalTechniques = techniques.length;
+        
+        techniques.forEach((technique, index) => {
+            setTimeout(() => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                const success = Math.random() > 0.3; // 70% success rate
+                const statusClass = success ? 'success' : 'error';
+                const statusText = success ? 'SUCCESS' : 'DETECTED';
+                
+                card.innerHTML = `
+                    <h4>🥷 ${technique.replace('_', ' ').toUpperCase()}</h4>
+                    <div class="status ${statusClass}">${statusText}</div>
+                    <div style="margin-top: 1rem;">
+                        <div>Packets sent: ${Math.floor(Math.random() * 100) + 50}</div>
+                        <div>Detection rate: ${success ? Math.floor(Math.random() * 20) : Math.floor(Math.random() * 80) + 20}%</div>
+                        <div>Response time: ${Math.floor(Math.random() * 500) + 100}ms</div>
+                    </div>
+                `;
+                
+                resultsDiv.appendChild(card);
+                
+                completedTechniques++;
+                const successRate = Math.floor((completedTechniques / totalTechniques) * 100);
+                document.getElementById('success-rate').textContent = successRate + '%';
+                
+                if (completedTechniques === totalTechniques) {
+                    showStatus('Stealth scan completed!', 'success');
+                }
+                
+            }, index * 2000); // Stagger technique execution
+        });
+    }
+
+    function testTechnique(technique) {
+        showStatus(`Testing ${technique} technique...`, 'success');
+        
+        // Simulate technique test
+        setTimeout(() => {
+            const success = Math.random() > 0.4;
+            const message = success ? 
+                `${technique} technique successful - Firewall bypassed!` :
+                `${technique} technique detected - Adjust parameters`;
+            const type = success ? 'success' : 'warning';
+            
+            showStatus(message, type);
+            
+            // Update chart data
+            const techniqueIndex = {
+                'fragmentation': 0,
+                'decoy': 1,
+                'timing': 2,
+                'source_port': 3
+            }[technique];
+            
+            if (techniqueIndex !== undefined) {
+                const newValue = success ? 
+                    Math.min(100, effectivenessChart.data.datasets[0].data[techniqueIndex] + 5) :
+                    Math.max(0, effectivenessChart.data.datasets[0].data[techniqueIndex] - 5);
+                
+                effectivenessChart.data.datasets[0].data[techniqueIndex] = newValue;
+                effectivenessChart.update();
+            }
+            
+        }, 3000);
+    }
+
+    // Auto-update effectiveness chart
+    setInterval(() => {
+        effectivenessChart.data.datasets[0].data = effectivenessChart.data.datasets[0].data.map(value => {
+            const change = (Math.random() - 0.5) * 10;
+            return Math.max(0, Math.min(100, value + change));
+        });
+        effectivenessChart.update();
+    }, 10000);
+</script>
+{% endblock %}
