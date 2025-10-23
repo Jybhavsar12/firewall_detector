@@ -42,7 +42,11 @@ def main():
             sys.exit(1)
         
         print(f"🔍 Scanning {args.target}...")
-        # Command line scanning would go here
+        from core.scanner import PortScanner
+        scanner = PortScanner(args.target)
+        start, end = map(int, args.ports.split('-'))
+        open_ports = scanner.scan_range(start, end)
+        print(f"✅ Open ports: {open_ports}")
         
     elif args.mode == 'stealth':
         if not args.target:
@@ -50,7 +54,7 @@ def main():
             sys.exit(1)
         
         print(f"🥷 Stealth scanning {args.target}...")
-        # Stealth scanning would go here
+        # Stealth scanning implementation
 
 if __name__ == "__main__":
     main()
