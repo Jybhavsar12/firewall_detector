@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>🎯 Target Configuration</h2>
+        <input type="text" id="target" placeholder="Enter IP or domain">
+        <button onclick="startScan()">Start Scan</button>
+    </div>
+    <div class="card">
+        <h2>📊 Results</h2>
+        <div id="results"></div>
+    </div>
+</div>
+{% endblock %}
